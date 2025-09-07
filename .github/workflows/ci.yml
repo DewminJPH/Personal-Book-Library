@@ -1,0 +1,32 @@
+name: CI - Build, Test (Unit, API, BDD, UI)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Print Chrome version (for Selenium)
+        run: |
+          which google-chrome && google-chrome --version || true
+
+      - name: Cache Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Run tests (JUnit, REST Assured, Cucumber, Selenium)
+        run: mvn -B -q test
